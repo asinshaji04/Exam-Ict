@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eurovision Points Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
+        }
+        
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .value-display {
+            min-width: 50px;
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .result-container.show {
+            display: block;
+        }
+        
+        .result-container h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .prediction-value {
+            font-size: 32px;
+            color: #764ba2;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            padding: 15px;
+            background-color: #fadbd8;
+            border-radius: 5px;
+            border-left: 4px solid #e74c3c;
+            display: none;
+            margin-bottom: 20px;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Eurovision Points Prediction</h1>
+        
+        <div class="error-message" id="errorMessage"></div>
+        
+        <form id="predictionForm">
+            <!-- Song.In.English Dropdown -->
+            <div class="form-group">
+                <label for="songInEnglish">Song in English:</label>
+                <select id="songInEnglish" name="song_in_english" required>
+                    <option value="">-- Select --</option>
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+            
+            <!-- Group.Solo Dropdown -->
+            <div class="form-group">
+                <label for="groupSolo">Group/Solo:</label>
+                <select id="groupSolo" name="group_solo" required>
+                    <option value="">-- Select --</option>
+                    <option value="Group">Group</option>
+                    <option value="Solo">Solo</option>
+                </select>
+            </div>
+            
+            <!-- Danceability -->
+            <div class="form-group">
+                <label for="danceability">Danceability (0.0 - 1.0):</label>
+                <input type="number" id="danceability" name="danceability" min="0" max="1" step="0.01" value="0.5" required>
+            </div>
+            
+            <!-- Energy -->
+            <div class="form-group">
+                <label for="energy">Energy (0.0 - 1.0):</label>
+                <input type="number" id="energy" name="energy" min="0" max="1" step="0.01" value="0.5" required>
+            </div>
+            
+            <button type="submit">Predict Eurovision Points</button>
+        </form>
+        
+        <!-- Loading Indicator -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Making prediction...</p>
+        </div>
+        
+        <!-- Result Container -->
+        <div class="result-container" id="resultContainer">
+            <h2>Prediction Result</h2>
+            <div class="prediction-value" id="predictionValue">0</div>
+            <p style="text-align: center; color: #999; margin-top: 10px; font-size: 14px;">
+                Predicted Eurovision Points
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Handle form submission
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Clear previous errors
+            const errorMessage = document.getElementById('errorMessage');
+            errorMessage.classList.remove('show');
+            
+            // Show loading indicator
+            const loading = document.getElementById('loading');
+            const resultContainer = document.getElementById('resultContainer');
+            loading.classList.add('show');
+            resultContainer.classList.remove('show');
+            
+            // Collect form data
+            const formData = {
+                song_in_english: document.getElementById('songInEnglish').value,
+                group_solo: document.getElementById('groupSolo').value,
+                danceability: parseFloat(document.getElementById('danceability').value),
+                energy: parseFloat(document.getElementById('energy').value),
+                artist_gender: 'Unknown'
+            };
+            
+            try {
+                // Send POST request to Flask backend
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading indicator
+                loading.classList.remove('show');
+                
+                if (response.ok && data.success) {
+                    // Display prediction result
+                    document.getElementById('predictionValue').textContent = data.prediction.toFixed(2);
+                    resultContainer.classList.add('show');
+                } else {
+                    // Display error message
+                    errorMessage.textContent = data.error || 'An error occurred while making the prediction.';
+                    errorMessage.classList.add('show');
+                }
+            } catch (error) {
+                // Hide loading indicator
+                loading.classList.remove('show');
+                
+                // Display error message
+                console.error('Error:', error);
+                errorMessage.textContent = 'Network error. Please check your connection and try again.';
+                errorMessage.classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>
